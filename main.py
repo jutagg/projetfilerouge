@@ -1,14 +1,14 @@
 import streamlit as st
 import utils as utl
 
-from src.views import home, goal, dataset, analysis, conclusion, options, login, logout
+from src.views import home, goal, dataset, analysis, conclusion, options, login, logout, info
 from src.router import get_route, redirect
 
 
 import json
 
 st.set_page_config(layout="wide", page_title='Navbar sample')
-st.set_option('deprecation.showPyplotGlobalUse', False)
+#st.set_option('deprecation.showPyplotGlobalUse', False)
 utl.inject_custom_css()
 utl.navbar_component()
 
@@ -42,7 +42,8 @@ def navigation():
         logout.load_view()
     elif route == "/login":
         login.load_view()
-
+    elif route == "/info":
+        info.load_view()
     #else:
         #redirect("/home")
         #home.load_view()

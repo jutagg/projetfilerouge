@@ -15,8 +15,21 @@ df = pd.read_csv('https://github.com/ipython-books/'
                  dayfirst=True)
 
 def load_view():    
-    st.title("Page de l'objectif du projet")
-    st.markdown("### Section 1 : Introduction - Description du projet. \n This is the legendary Titanic ML competition – the best, first challenge for you to dive into ML competitions and familiarize yourself with how the Kaggle platform works. The competition is simple: use machine learning to create a model that predicts which passengers survived the Titanic shipwreck. \nRead on or watch the video below to explore more details. Once you’re ready to start competing, click on the Join Competition button to create an account and gain access to the competition data. Then check out Alexis Cook’s Titanic Tutorial that walks you through step by step how to make your first submission!")
+    st.write("""
+    Ce projet a pour but d'analyser un jeu de données de tournées de livraison afin d'optimiser les trajets et les performances.
+    
+    Les objectifs principaux sont :
+    - Comprendre le déroulement des tournées de livraison à partir des données brutes.
+    - Identifier les écarts entre les trajets prévus et réalisés.
+    - Analyser les retards et leurs causes possibles.
+    - Proposer des pistes d'amélioration pour optimiser la logistique.
+    
+    Cette analyse permettra d'améliorer la gestion des tournées et la satisfaction client.
+    """)
 
-    st.title("Description des 10 premières lignes de notre dataframe")
-    st.dataframe(df)
+    st.write("### Pourquoi ce projet est important")
+    st.write("""
+    Dans le secteur de la logistique, optimiser les tournées réduit les coûts, améliore la ponctualité et limite l'empreinte carbone.
+    Ce projet peut aider à mieux planifier les livraisons et à identifier les points faibles du système actuel.
+    """)
+
