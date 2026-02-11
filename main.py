@@ -1,52 +1,37 @@
+import sys
+import os
 import streamlit as st
-import utils as utl
 
-from src.views import home, goal, dataset, analysis, conclusion, options, login, logout, info
-from src.router import get_route, redirect
+sys.path.append(os.path.join(os.path.dirname(__file__), "src"))
 
+from controllers.connexion import login
+from views.home import show as show_home
+from models.delivery import get_deliveries
 
-import json
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
+if "username" not in st.session_state:
+    st.session_state.username = ""
+if "page" not in st.session_state:
+    st.session_state.page = "login"
+if "deliveries" not in st.session_state:
+    st.session_state.deliveries = None
 
-st.set_page_config(layout="wide", page_title='Navbar sample')
-#st.set_option('deprecation.showPyplotGlobalUse', False)
-utl.inject_custom_css()
-utl.navbar_component()
+if st.session_state.page == "login":
+    st.title("Login")
+    with st.form("login_form"):
+        email = st.text_input("Email")
+        password = st.text_input("Mot de passe", type="password")
+        submit = st.form_submit_button("Se connecter")
+        if submit:
+            if login(email.strip(), password.strip()):
+                st.session_state.logged_in = True
+                st.session_state.username = email.strip()
+                st.session_state.deliveries = get_deliveries() 
+                st.session_state.page = "home"
+                st.stop()
+            else:
+                st.error("Email ou mot de passe incorrect")
 
-def navigation():  
-
-    #Loading Cookies
-    with open('session.json') as json_file:
-        SESSION = json.load(json_file)
-    
-    #Non user in cookies 
-    if SESSION["email"] == "":
-        redirect("login")
-    
-    route = get_route()
-
-    if route == "/home":
-        home.load_view()
-    elif route == "/goal":
-        goal.load_view()
-    elif route == "/dataset":
-        dataset.load_view()
-    elif route == "/analysis":
-        analysis.load_view()
-    elif route == "/conclusion":
-        conclusion.load_view()
-
-    elif route == "/options":
-        options.load_view() 
-
-    elif route == "/logout":
-        logout.load_view()
-    elif route == "/login":
-        login.load_view()
-    elif route == "/info":
-        info.load_view()
-    #else:
-        #redirect("/home")
-        #home.load_view()
-
-navigation()
-
+elif st.session_state.page == "home":
+    show_home()

@@ -15,11 +15,9 @@ def load_view():
         st.error("Fichier 'routes_performance.csv' introuvable. Vérifiez le chemin.")
         return
 
-    # Transformation des données
     df['en_retard'] = (df['Arrived Time'] > df['Latest Time']).astype(int)
     df['livree_dans_les_temps'] = ((df['Delivery'] == 1) & (df['en_retard'] == 0)).astype(int)
 
-    # Menu interactif
     menu = st.sidebar.radio(
         "Navigation",
         [
@@ -36,7 +34,6 @@ def load_view():
     if menu == "Vue générale":
         st.header("Vue générale des performances 🚛")
 
-        # Données globales
         total_livraisons = len(df)
         livraisons_reussies = df['livree_dans_les_temps'].sum()
         livraisons_ratees = total_livraisons - livraisons_reussies

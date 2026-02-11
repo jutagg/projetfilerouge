@@ -1,73 +1,53 @@
-import streamlit as st
-import base64
-from streamlit.components.v1 import html
+# utils.py
+import pymysql
+import bcrypt
+import os
+import pandas as pd
 
-from PATHS import NAVBAR_PATHS, SETTINGS
+def get_conn():
+    return pymysql.connect(
+        host=os.getenv("DB_HOST", "localhost"),
+        user=os.getenv("DB_USER", "appuser"),
+        password=os.getenv("DB_PASSWORD", "123456"),
+        database=os.getenv("DB_NAME", "db"),
+        charset="utf8mb4",
+        cursorclass=pymysql.cursors.DictCursor
+    )
 
 
-def inject_custom_css():
-    with open('src/assets/styles.css') as f:
-        st.markdown(f'<style>{f.read()}</style>', unsafe_allow_html=True)
+def create_user(email, password):
+    hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("INSERT INTO users (email, password) VALUES (%s, %s)", (email, hashed))
+    conn.commit()
+    cur.close()
+    conn.close()
+
+def check_user(email, password):
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("SELECT password FROM users WHERE email=%s", (email,))
+    row = cur.fetchone()
+    cur.close()
+    conn.close()
+    if not row:
+        return False
+    return bcrypt.checkpw(password.encode("utf-8"), row['password'])
 
 
-def navbar_component():
-    with open("src/assets/images/settings.png", "rb") as image_file:
-        image_as_base64 = base64.b64encode(image_file.read())
-
-    navbar_items = ''
-    for key, value in NAVBAR_PATHS.items():
-        navbar_items += (f'<a class="navitem" href="/?nav=%2F{value}">{key}</a>')
-
-    settings_items = ''
-    for key, value in SETTINGS.items():
-        settings_items += (
-            f'<a href="/?nav={value}" class="settingsNav">{key}</a>')
-
-    component = rf'''
-            <nav class="container navbar" id="navbar">
-                <ul class="navlist">
-                {navbar_items}
-                </ul>
-                <div class="dropdown" id="settingsDropDown">
-                    <img class="dropbtn" src="data:image/png;base64, {image_as_base64.decode("utf-8")}"/>
-                    <div id="myDropdown" class="dropdown-content">
-                        {settings_items}
-                    </div>
-                </div>
-            </nav>
-            '''
-    st.markdown(component, unsafe_allow_html=True)
-    js = '''
-    <script>
-        // navbar elements
-        var navigationTabs = window.parent.document.getElementsByClassName("navitem");
-        var cleanNavbar = function(navigation_element) {
-            navigation_element.removeAttribute('target')
-        }
-        
-        for (var i = 0; i < navigationTabs.length; i++) {
-            cleanNavbar(navigationTabs[i]);
-        }
-        
-        // Dropdown hide / show
-        var dropdown = window.parent.document.getElementById("settingsDropDown");
-        dropdown.onclick = function() {
-            var dropWindow = window.parent.document.getElementById("myDropdown");
-            if (dropWindow.style.visibility == "hidden"){
-                dropWindow.style.visibility = "visible";
-            }else{
-                dropWindow.style.visibility = "hidden";
-            }
-        };
-        
-        var settingsNavs = window.parent.document.getElementsByClassName("settingsNav");
-        var cleanSettings = function(navigation_element) {
-            navigation_element.removeAttribute('target')
-        }
-        
-        for (var i = 0; i < settingsNavs.length; i++) {
-            cleanSettings(settingsNavs[i]);
-        }
-    </script>
-    '''
-    html(js)
+def import_deliveries(excel_path):
+    df = pd.read_excel(excel_path)
+    conn = get_conn()
+    cur = conn.cursor()
+    for _, row in df.iterrows():
+        cur.execute("""
+        REPLACE INTO deliveries (delivery_id,address,driver_name,driver_status,delivery_status,eta,delay_minutes,incident)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+        """, (
+            row['delivery_id'], row['address'], row['driver_name'], row['driver_status'],
+            row['delivery_status'], row['eta'], row['delay_minutes'], row['incident']
+        ))
+    conn.commit()
+    cur.close()
+    conn.close()

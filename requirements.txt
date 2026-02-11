@@ -5,3 +5,6 @@ pandas
 scikit_learn
 seaborn
 streamlit
+plotly
+streamlit-authenticator
+sqlite3
