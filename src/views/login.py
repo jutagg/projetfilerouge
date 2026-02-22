@@ -1,32 +1,19 @@
 import streamlit as st
-from src.controllers.auth import auth
-from src.controllers.signup import signup
+from controllers.connexion import login
+from models.delivery import get_deliveries
 
-from src.router import redirect
-def load_view():
-    st.title('Login')
+def show():
 
-    email = st.text_input('Email', '')
-    password = st.text_input('Password', '', type='password')
-    col1, col2 = st.columns([1, 1], gap="small")
-    with col1:
-        log_in_button = st.button('Login')
-    with col2:
-        sign_up_button = st.button('Sign up')
+    st.title("Login")
 
+    email = st.text_input("Email")
+    password = st.text_input("Mot de passe", type="password")
 
-    if log_in_button:
-        res = auth(email, password)
-        if not res:
-            st.text("Wrong Account")
-        else: 
-            st.text("login in progress")
-            redirect("home", reload=True)
-    
-    elif sign_up_button:
-        res = signup(email, password)
-        if not res:
-            st.text("E-mail already used. Please, log in.")
-        else: 
-            st.text("Sign up in progress...")
-            redirect("home", reload=True)
+    if st.button("Se connecter"):
+        if login(email.strip(), password.strip()):
+            st.session_state.logged_in = True
+            st.session_state.username = email
+            st.session_state.deliveries = get_deliveries()
+            st.rerun()
+        else:
+            st.error("Incorrect")
