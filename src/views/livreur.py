@@ -63,6 +63,13 @@ def show():
     with g2:
         st.bar_chart(impact_day)
 
+    fig = px.line(
+    df_driver.groupby("delivery_date")["incident"].sum().reset_index(),
+    x="delivery_date",
+    y="incident",
+    markers=True
+)
+    st.plotly_chart(fig, use_container_width=True)
     st.divider()
 
     st.subheader("Stats par date")
