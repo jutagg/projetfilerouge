@@ -1,11 +1,13 @@
-FROM python:3.8-slim
+FROM python:3.11-slim
 
-WORKDIR /usr/src/app
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN pip install --no-cache-dir -r requirements.txt
-
+ENV PYTHONPATH=/app/src
 EXPOSE 8501
 
-CMD ["streamlit", "run", "main.py"]
+CMD ["streamlit", "run", "main.py", "--server.address=0.0.0.0", "--server.port=8501"]

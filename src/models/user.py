@@ -1,13 +1,6 @@
-import pymysql
 import bcrypt
+from .db import get_connection
 
-def get_connection():
-    return pymysql.connect(
-        host="localhost",
-        user="appuser",
-        password="123456",
-        database="db"
-    )
 
 def check_user(email, password):
     conn = get_connection()
@@ -17,7 +10,7 @@ def check_user(email, password):
             result = cursor.fetchone()
             if not result:
                 return False
-            hashed = result[0] 
+            hashed = result["password_hash"] 
             return bcrypt.checkpw(password.encode(), hashed)
     finally:
         conn.close()

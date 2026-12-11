@@ -15,13 +15,13 @@ def fake_connection(row):
 
 def test_check_user_bon_mot_de_passe():
     hashed = bcrypt.hashpw(b"secret", bcrypt.gensalt())
-    with patch("models.user.get_connection", return_value=fake_connection((hashed,))):
+    with patch("models.user.get_connection", return_value=fake_connection({"password_hash": hashed})):
         assert check_user("a@b.fr", "secret") is True
 
 
 def test_check_user_mauvais_mot_de_passe():
     hashed = bcrypt.hashpw(b"secret", bcrypt.gensalt())
-    with patch("models.user.get_connection", return_value=fake_connection((hashed,))):
+    with patch("models.user.get_connection", return_value=fake_connection({"password_hash": hashed})):
         assert check_user("a@b.fr", "faux") is False
 
 
