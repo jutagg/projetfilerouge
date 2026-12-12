@@ -61,7 +61,7 @@ UNLOCK TABLES;
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'admin',_binary '$2b$12$FRb11WWq7gRoWZFcFZOhMuliom4rgA0o85H.G2tTUupJzpa0Ji4yi',1),(3,'admin2',_binary '$2b$12$ZcM1UFIbaFinTAlJ0mDtNutz0K4Bnrh/pBL3vz3TrZJzRx.TkzUC6',1);
+INSERT INTO `users` VALUES (1,'admin',_binary '$2b$12$FRb11WWq7gRoWZFcFZOhMuliom4rgA0o85H.G2tTUupJzpa0Ji4yi',1),(3,'test@gmail.com',_binary '$2b$12$ZcM1UFIbaFinTAlJ0mDtNutz0K4Bnrh/pBL3vz3TrZJzRx.TkzUC6',1);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
